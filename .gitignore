@@ -1,0 +1,4 @@
+﻿# Only the live strip goes to GitHub. Everything else stays local.
+*
+!.gitignore
+!next-game-strip.html

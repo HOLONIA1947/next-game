@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>המשחק הבא – הפועל מעוז דניאל חולון</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ===== הפונט של האתר: Almoni DL (מהשרת של Wix) ===== */
+  @font-face{font-family:"Almoni";font-weight:400;font-style:normal;font-display:swap;
+    src:url("https://static.parastorage.com/fonts/v2/76d80fe4-b79d-4bef-a3db-00137d89108f/v1/almoni-dl-aaa-400.woff2") format("woff2")}
+  @font-face{font-family:"Almoni";font-weight:700;font-style:normal;font-display:swap;
+    src:url("https://static.parastorage.com/fonts/v2/70866fe5-6b83-4766-9492-72b6a07a286c/v1/almoni-dl-aaa-700.woff2") format("woff2")}
+  /* ===== צבעים – אפשר לשנות כאן ===== */
+  :root{
+    --bg-1:#2b0a38;          /* רקע כהה */
+    --bg-2:#4a1260;          /* רקע בהיר יותר (מרכז) */
+    --line:rgba(255,255,255,.18);
+    --box:rgba(20,4,28,.35);
+    --text:#ffffff;
+    --muted:rgba(255,255,255,.62);
+    --accent:#ffc72c;        /* צהוב חולון */
+    --accent-2:#f7931e;      /* כתום */
+    --btn:#6b1f87;           /* כפתור כרטיסים */
+    --btn-hover:#3a0b4d;     /* כפתור כרטיסים – במעבר עכבר */
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:transparent;font-family:"Almoni","Heebo",Arial,sans-serif;color:var(--text);-webkit-font-smoothing:antialiased}
+
+  /* ===== המסגרת – ממלאת 100% מרוחב רכיב ה-Embed ===== */
+  .ng{
+    position:relative;overflow:hidden;width:100%;
+    padding:18px 40px 20px;
+    /* שכבת הכהיה מעל התמונה – שומרת על קריאות הטקסט הלבן. 0 = בלי הכהיה, 1 = שחור */
+    --shade:.3;
+    background:
+      linear-gradient(rgba(20,4,28,var(--shade)), rgba(20,4,28,var(--shade))),
+      var(--bg-img-desktop) center/cover no-repeat,
+      radial-gradient(ellipse at 50% 30%, var(--bg-2) 0%, var(--bg-1) 70%);
+    border-radius:6px;
+    text-shadow:0 1px 3px rgba(0,0,0,.45);
+  }
+
+  /* ===== שורת כותרת: מסגרת + אולם ===== */
+  .head{text-align:center;margin-bottom:12px}
+  .comp{font-size:12px;font-weight:700;letter-spacing:.6px;line-height:1.3}
+  .venue{font-size:11px;font-weight:400;color:var(--muted);margin-top:0;line-height:1.3}
+
+  /* ===== שורת המשחק: לוגו | תאריך+שעה | לוגו ===== */
+  .match{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
+  .team{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+  /* --size = גודל המשבצת של הלוגו.
+     העיגול בלוגו של חולון תופס 93% מהקובץ (446 מתוך 480 פיקסלים),
+     ולכן העיגול הלבן ועיגול ראשי התיבות של היריבה מוקטנים ל-93% – כך הקוטר זהה בשני הצדדים */
+  .logo{--size:92px;--disc:calc(var(--size) * .93);
+    width:var(--size);height:var(--size);display:flex;align-items:center;justify-content:center}
+  .logo img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+  .logo{position:relative}
+  .logo img.fitted{position:absolute;max-width:none;max-height:none}
+  .time.tbd{font-size:16px;color:var(--muted)}
+  /* logoPlate:true = עיגול לבן מאחורי לוגו שקוף עם צבעים כהים */
+  .logo.plate .disc{width:var(--disc);height:var(--disc);border-radius:50%;background:#fff;
+    padding:calc(var(--disc) * .08);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+  .logo.plate img{filter:none}
+  .logo .ph{width:var(--disc);height:var(--disc);border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:calc(var(--size) * .28);font-weight:700;color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.18)}
+  .tname{font-size:14px;font-weight:700;line-height:1.2}
+
+  .center{text-align:center;min-width:170px}
+  .date{font-size:13px;font-weight:400;letter-spacing:.3px;margin-top:5px;line-height:1.3}
+  .time{font-size:30px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+  .pt{white-space:nowrap}
+  .date .long{white-space:nowrap}
+  .date .short{display:none;white-space:nowrap}
+
+  /* ===== תיבת הטיימר (במקום WATCH ON) ===== */
+  .box{
+    margin-top:16px;border:1px solid var(--line);background:var(--box);border-radius:8px;
+    padding:10px 16px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;
+  }
+  .box-label{font-size:10px;font-weight:700;letter-spacing:1px;color:var(--muted)}
+  .box-row{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}
+
+  .timer{display:flex;align-items:flex-start;gap:4px;direction:rtl}
+  .seg{display:flex;flex-direction:column;align-items:center;min-width:34px}
+  .seg b{font-size:20px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+  .seg span{font-size:9px;font-weight:400;color:var(--muted);margin-top:1px}
+  .colon{font-size:18px;font-weight:400;color:var(--muted);line-height:1.15}
+  .live{font-size:15px;font-weight:700;color:var(--accent)}
+
+  /* כפתור כרטיסים – סגול, ובמעבר עכבר סגול כהה */
+  .tickets{
+    display:inline-block;margin-top:8px;text-decoration:none;text-shadow:none;white-space:nowrap;
+    font-size:13px;font-weight:700;color:#fff;background:var(--btn);
+    padding:6px 20px;border-radius:4px;border:1px solid rgba(255,255,255,.25);
+    transition:background .2s;
+  }
+  .tickets:hover{background:var(--btn-hover)}
+  /* בלי קישור: אותו כפתור עם "כרטיסים בקרוב", לא לחיץ */
+  .tickets.soon,.tickets.soon:hover{background:var(--btn);opacity:.75;cursor:default}
+
+  .empty{text-align:center;font-size:14px;color:var(--muted);padding:30px 0}
+
+  /* ===== נייד ===== */
+  @media (max-width:560px){
+    .ng{padding:14px 12px 14px;
+      background:
+        linear-gradient(rgba(20,4,28,var(--shade)), rgba(20,4,28,var(--shade))),
+        var(--bg-img-mobile) center/cover no-repeat,
+        radial-gradient(ellipse at 50% 30%, var(--bg-2) 0%, var(--bg-1) 70%)}
+    .match{gap:6px}
+    .logo{--size:64px}
+
+    .tname{font-size:12px}
+    .center{min-width:110px}
+    .date{font-size:11px}
+    .time{font-size:24px}
+    .venue{font-size:10px}
+    /* נייד: כל חלק בשורה משלו, בלי נקודה מפרידה */
+    .comp .pt,.venue .pt{display:block}
+    .comp .dot,.venue .dot{display:none}
+    .date .long{display:none}
+    .date .short{display:inline}
+    .tickets{font-size:12px;padding:5px 12px}
+    .center{min-width:0}
+  }
+</style>
+</head>
+<body>
+
+<section class="ng" id="ng" aria-label="המשחק הבא"></section>
+
+<script>
+/* ============================================================
+   הגדרות
+   ============================================================ */
+const HOLON = {
+  name: "הפועל מעוז דניאל חולון",
+  logo: "https://static.wixstatic.com/media/ff046b_8aba45ac94c44f57a8331ffd21c86d43~mv2.png"
+};
+const HOME_ARENA = "היכל טוטו חולון";
+const TZ = "Asia/Jerusalem";
+
+/* קישור כללי לרכישת כרטיסים. משחק עם ticketsUrl משלו יקבל את הקישור שלו */
+const TICKETS_URL = "";   // ריק = משחק בלי ticketsUrl יציג כפתור "כרטיסים בקרוב"
+
+/* רקעים – אחרי העלאה לספריית המדיה של Wix, מחליפים בכתובות static.wixstatic.com/... */
+const BG = {
+  desktop: "https://static.wixstatic.com/media/ff046b_ca90923961f94a338f22f7a25171e3d7~mv2.jpg",   // 1960×604
+  mobile:  "https://static.wixstatic.com/media/ff046b_dbbbd880b79c4a7ba96789a89c775183~mv2.jpg"     // 750×552
+};
+document.documentElement.style.setProperty("--bg-img-desktop", `url("${BG.desktop}")`);
+document.documentElement.style.setProperty("--bg-img-mobile",  `url("${BG.mobile}")`);
+
+/* ============================================================
+   הקבוצות – כל קבוצה מוגדרת פעם אחת: לוגו (ב-Wix) + צורה.
+   (ברירת מחדל) לוגו עגול   = העיגול בקוטר זהה לעיגול של חולון
+   shape:"free"             = לוגו לא עגול (מגן, דגלון, מלבן) – מוצג כמו שהוא, בגובה הקוטר של חולון;
+                              לוגו רחב מוקטן כדי שלא יחרוג מהמקום הפנוי בעמודה
+   plate:true               = לוגו עגול כהה על רקע שקוף – מקבל עיגול לבן מאחוריו
+   ============================================================ */
+const MEDIA = "https://static.wixstatic.com/media/";
+const TEAMS = {
+  /* ליגת ווינר */
+  "מכבי תל אביב":       { logo:"ff046b_7fdd4b05e4c04d90927317fa491960db~mv2.png" },
+  "הפועל תל אביב":      { logo:"ff046b_ba2a3183f464493cab46d3be94dd9db8~mv2.png" },
+  "הפועל ירושלים":      { logo:"ff046b_b5bd2e7e59a840e69bb733a5ec5f4279~mv2.png", shape:"free" },
+  "הפועל באר שבע":      { logo:"ff046b_abbdabb66d5c466eb739e665b8b0fcd3~mv2.png" },
+  "מכבי רמת גן":        { logo:"ff046b_e027580009d2480384196d9224f87afd~mv2.png", plate:true },
+  "עירוני נס ציונה":    { logo:"ff046b_4445de6618e54304adf168671bd018f8~mv2.png" },
+  "עירוני קריית אתא":   { logo:"ff046b_226817052f5c4672909ceb3994864cfd~mv2.png", shape:"free" },
+  "הפועל אילת":         { logo:"ff046b_ac5cf5afb1c9441aab3dd6d1fba7d075~mv2.png" },
+  "מכבי ראשון לציון":   { logo:"ff046b_fd5d886179c6412b80509e620e09efe6~mv2.png" },
+  "הפועל גליל עליון":   { logo:"ff046b_8c45c81a81234355ad1519fd05a4c8cf~mv2.png" },
+  "הפועל העמק":         { logo:"ff046b_244ba790004d421aa64348ff062c26fb~mv2.png" },
+  "מכבי אשדוד":         { logo:"ff046b_6e2b84f74cdf41a094d30f07ef5ff4be~mv2.png" },
+  "בני הרצליה":         { logo:"ff046b_4d8ce263301940a0b678986989b7e04d~mv2.png" },
+  "אליצור נתניה":       { logo:"ff046b_1a2996e6f547496b93ac6dfdbe211f5d~mv2.png" },
+  /* ליגת האלופות */
+  "שולה":               { logo:"ff046b_45867eb142864a8ebd345c7e6b7d41a0~mv2.png", shape:"free" },
+  "ספארטק סובוטיצה":    { logo:"ff046b_c57b714bf5644b6e8fe9de5130850377~mv2.png", shape:"free" },
+  "ראסטה וכטה":         { logo:"ff046b_89bd1af650154e8892fda6262bfec41c~mv2.png", shape:"free" }
+};
+
+/* ============================================================
+   לוח המשחקים – עונת 2026-27
+   מקורות: basket.co.il (ליגת ווינר) ו-championsleague.basketball (ליגת האלופות)
+
+   date  = תאריך ושעה בשעון ישראל: "2026-12-05T20:15" (שעון חורף/קיץ מחושב לבד)
+           שעה שעוד לא נקבעה – רק תאריך: "2027-01-03"
+   home  = true כשחולון מארחת (חולון מימין), false כשחולון אורחת (המארחת מימין)
+   arena = אולם. במשחקי בית ריק = היכל טוטו חולון
+   ticketsUrl = קישור לכרטיסים -> כפתור "לרכישת כרטיסים"
+   בלי קישור: ליגת ווינר -> "כרטיסים בקרוב"; ליגת האלופות -> שם המדינה מתוך country, למשל "בבולגריה"
+
+   הפס עובר לבד למשחק הבא שעתיים אחרי שריקת הפתיחה (SWITCH_AFTER_HOURS).
+   ============================================================ */
+const SWITCH_AFTER_HOURS = 2;
+
+const GAMES = [
+  { date:"2026-12-05T20:15", opponent:"מכבי רמת גן",       home:false, competition:"ליגת ווינר סל", round:"מחזור 8",  arena:"אולם זיסמן, רמת גן",
+    ticketsUrl:"https://tickets.leaan.net/event/6b0d496f92c621e13d49c651/6b0d496f92c621e13d49c65b" },
+  { date:"2026-12-09T19:30", opponent:"ספארטק סובוטיצה",   home:true,  competition:"ליגת האלופות",  round:"שלב הבתים", arena:"ארנה סמאליון, סמוקוב (בולגריה)", country:"בולגריה" },
+  { date:"2026-12-14T20:15", opponent:"עירוני קריית אתא",  home:false, competition:"ליגת ווינר סל", round:"מחזור 9", arena:"אולם רמז, קריית אתא",
+    ticketsUrl:"https://go-out.co/event/1789045918926?sl=lue0g21agi1gf" },
+  { date:"2026-12-18T13:00", opponent:"מכבי אשדוד",        home:true,  competition:"ליגת ווינר סל", round:"מחזור 10" },
+  { date:"2026-12-23T21:00", opponent:"שולה",              home:false, competition:"ליגת האלופות",  round:"שלב הבתים", arena:"שולה, צרפת", country:"צרפת" },
+  { date:"2026-12-28T19:55", opponent:"בני הרצליה",        home:false, competition:"ליגת ווינר סל", round:"מחזור 11" },
+  { date:"2027-01-03",       opponent:"עירוני נס ציונה",   home:false, competition:"ליגת ווינר סל", round:"מחזור 12" },
+  { date:"2027-01-10",       opponent:"הפועל תל אביב",     home:true,  competition:"ליגת ווינר סל", round:"מחזור 13" },
+  { date:"2027-01-17",       opponent:"הפועל באר שבע",     home:true,  competition:"ליגת ווינר סל", round:"מחזור 14" },
+  { date:"2027-01-24",       opponent:"מכבי רמת גן",       home:true,  competition:"ליגת ווינר סל", round:"מחזור 15" },
+  { date:"2027-02-07",       opponent:"הפועל גליל עליון",  home:false, competition:"ליגת ווינר סל", round:"מחזור 16" },
+  { date:"2027-02-21",       opponent:"הפועל אילת",        home:true,  competition:"ליגת ווינר סל", round:"מחזור 17" },
+  { date:"2027-03-07",       opponent:"מכבי תל אביב",      home:true,  competition:"ליגת ווינר סל", round:"מחזור 18" },
+  { date:"2027-03-14",       opponent:"הפועל העמק",        home:false, competition:"ליגת ווינר סל", round:"מחזור 19" },
+  { date:"2027-03-21",       opponent:"מכבי ראשון לציון",  home:false, competition:"ליגת ווינר סל", round:"מחזור 20" },
+  { date:"2027-03-28",       opponent:"עירוני קריית אתא",  home:true,  competition:"ליגת ווינר סל", round:"מחזור 21" },
+  { date:"2027-04-04",       opponent:"עירוני נס ציונה",   home:true,  competition:"ליגת ווינר סל", round:"מחזור 22" },
+  { date:"2027-04-11",       opponent:"הפועל תל אביב",     home:false, competition:"ליגת ווינר סל", round:"מחזור 23" },
+  { date:"2027-04-18",       opponent:"בני הרצליה",        home:true,  competition:"ליגת ווינר סל", round:"מחזור 24" },
+  { date:"2027-04-25",       opponent:"מכבי אשדוד",        home:false, competition:"ליגת ווינר סל", round:"מחזור 25" },
+  { date:"2027-05-02",       opponent:"הפועל ירושלים",     home:false, competition:"ליגת ווינר סל", round:"מחזור 26" }
+];
+
+/* ============================================================
+   עזרים
+   ============================================================ */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const fDate = new Intl.DateTimeFormat("he-IL", { weekday:"long", day:"numeric", month:"long", year:"numeric", timeZone:TZ });
+const fDateShort = new Intl.DateTimeFormat("he-IL", { weekday:"long", day:"numeric", month:"long", timeZone:TZ }); // בלי שנה – לנייד
+const fTime = new Intl.DateTimeFormat("he-IL", { hour:"2-digit", minute:"2-digit", hour12:false, timeZone:TZ });
+
+/* הפרש השעון של ישראל מ-UTC בתאריך נתון (שעון חורף/קיץ) */
+function israelOffsetMin(utcMs){
+  const p = new Intl.DateTimeFormat("en-US", { timeZone:TZ, hourCycle:"h23", year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit" })
+    .formatToParts(new Date(utcMs)).reduce((o, x) => (o[x.type] = x.value, o), {});
+  return (Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) - utcMs) / 60000;
+}
+/* "2026-12-05T20:15" בשעון ישראל → רגע מדויק */
+function israelTime(dateStr, timeStr){
+  const [y, m, d] = dateStr.split("-").map(Number), [hh, mm] = timeStr.split(":").map(Number);
+  const guess = Date.UTC(y, m - 1, d, hh, mm);
+  return guess - israelOffsetMin(guess - 2*3600e3) * 60000;
+}
+/* מפענח שורה מהלוח: start = שריקת הפתיחה (או null אם השעה לא נקבעה) */
+function parseGame(g){
+  const [day, time] = String(g.date).split("T");
+  const tbd = !time;
+  const start = tbd ? null : israelTime(day, time.slice(0,5));
+  const shown = tbd ? israelTime(day, "12:00") : start;              // לתצוגת התאריך
+  const until = tbd ? israelTime(day, "23:59") : start + SWITCH_AFTER_HOURS*3600e3; // עד מתי המשחק "הבא"
+  return { ...g, tbd, start, shown, until };
+}
+
+function initials(name){
+  const skip = ["הפועל","מכבי","בני","עירוני","אליצור","הכח"];
+  const words = String(name).split(/\s+/).filter(w => !skip.includes(w));
+  return (words.length ? words : String(name).split(/\s+/)).slice(0,2).map(w => w[0]).join("");
+}
+function colorFor(name){
+  let h = 0; for (const ch of String(name)) h = (h*31 + ch.charCodeAt(0)) % 360;
+  return `hsl(${h} 50% 40%)`;
+}
+function logoHtml(team){
+  if (team.logo && team.plate) return `<div class="logo plate"><div class="disc"><img src="${esc(team.logo)}" alt="${esc(team.name)}"></div></div>`;
+  if (team.logo) return `<div class="logo"><img class="fit" crossorigin="anonymous" src="${esc(team.logo)}" alt="${esc(team.name)}" data-shape="${team.shape || "round"}" onload="fitLogo(this)"></div>`;
+  return `<div class="logo"><div class="ph" style="background:${colorFor(team.name)}">${esc(initials(team.name))}</div></div>`;
+}
+
+/* לוגו עגול: מוצאים את גבולות הציור בפועל (בלי השוליים השקופים) ומגדילים אותו
+   כך שהעיגול שלו יהיה בדיוק בקוטר של העיגול של חולון – לכל הקבוצות אותו קוטר */
+function fitLogo(img){
+  try{
+    const box = img.parentElement, disc = box.clientWidth * 0.93;
+    const w = img.naturalWidth, h = img.naturalHeight;
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const x = c.getContext("2d"); x.drawImage(img, 0, 0);
+    const d = x.getImageData(0, 0, w, h).data;
+    let L = w, R = -1, T = h, B = -1;
+    for (let y = 0; y < h; y++) for (let X = 0; X < w; X++) if (d[(y*w + X)*4 + 3] > 40){
+      if (X < L) L = X; if (X > R) R = X; if (y < T) T = y; if (y > B) B = y;
+    }
+    if (R < 0) return;
+    const bw = R - L + 1, bh = B - T + 1;
+    let k = disc / Math.max(bw, bh);                       /* עגול: הקוטר = הקוטר של חולון */
+    if (img.dataset.shape === "free"){
+      k = disc / bh;                                       /* לא עגול: הגובה = הקוטר של חולון */
+      const room = box.parentElement.clientWidth - 8;      /* המקום הפנוי בעמודת הקבוצה */
+      if (bw * k > room) k = room / bw;                    /* לוגו רחב – מוקטן כדי להיכנס */
+    }
+    img.style.width  = (w * k) + "px";
+    img.style.height = (h * k) + "px";
+    img.style.left   = (box.clientWidth/2  - (L + bw/2) * k) + "px";
+    img.style.top    = (box.clientHeight/2 - (T + bh/2) * k) + "px";
+    img.classList.add("fitted");
+  }catch(e){ /* אם אי אפשר לקרוא את התמונה – נשארת בגודל הרגיל */ }
+}
+
+/* המשחק הבא = המשחק הראשון שעוד לא עברו שעתיים משריקת הפתיחה שלו */
+function pickNext(games){
+  const now = Date.now();
+  return games.map(parseGame)
+    .filter(g => !isNaN(g.shown) && g.until > now)
+    .sort((a,b) => a.shown - b.shown)[0] || null;
+}
+
+/* ============================================================
+   ציור
+   ============================================================ */
+let current = null;   // המשחק שמוצג עכשיו
+
+function render(game){
+  current = game;
+  const root = document.getElementById("ng");
+  if (!game){
+    root.innerHTML = `<div class="empty">לוח המשחקים יתעדכן בקרוב</div>`;
+    return;
+  }
+  const d = new Date(game.shown);
+  const home = isHome(game);
+  const t = TEAMS[game.opponent] || {};
+  const holon = { name:HOLON.name, logo:HOLON.logo };
+  const opp   = { name:game.opponent, logo: game.opponentLogo || (t.logo ? MEDIA + t.logo : ""), plate: game.logoPlate ?? t.plate, shape: game.logoShape || t.shape };
+  const [right, left] = home ? [holon, opp] : [opp, holon];   // המארחת מימין, האורחת משמאל
+
+  /* כל חלק הוא "יחידה" שלא נשברת באמצע. במסך רחב – שורה אחת עם נקודה; במסך צר – כל חלק בשורה משלו */
+  const parts = arr => arr.filter(Boolean).map(x => `<span class="pt">${esc(x)}</span>`).join(`<span class="dot"> · </span>`);
+  const compLine = parts([game.competition, game.round]);
+  const arena = game.arena || (home ? HOME_ARENA : "");
+  const venueLine = parts([home ? "משחק בית" : "משחק חוץ", arena]);
+  const link = game.ticketsUrl || TICKETS_URL;
+
+  root.innerHTML = `
+    <div class="match">
+      <div class="team">${logoHtml(right)}<div class="tname">${esc(right.name)}</div></div>
+      <div class="center">
+        <div class="comp">${compLine}</div>
+        <div class="venue">${venueLine}</div>
+        <div class="date"><span class="long">${fDate.format(d)}</span><span class="short">${fDateShort.format(d)}</span></div>
+        ${game.tbd ? `<div class="time tbd">השעה טרם נקבעה</div>` : `<div class="time">${fTime.format(d)}</div>`}
+        ${link ? `<a class="tickets" href="${esc(link)}" target="_blank" rel="noopener">לרכישת כרטיסים</a>` : `<span class="tickets soon">${game.country ? "ב" + esc(game.country) : "כרטיסים בקרוב"}</span>`}
+      </div>
+      <div class="team">${logoHtml(left)}<div class="tname">${esc(left.name)}</div></div>
+    </div>
+
+    <div class="box">
+      <div class="box-label" id="boxLabel">שריקת הפתיחה בעוד</div>
+      <div class="box-row"><div class="timer" id="timer"></div></div>
+    </div>
+  `;
+  tick();
+}
+const isHome = g => g.home === true || g.home === "true" || g.home === "בית";
+
+/* ============================================================
+   טיימר
+   ============================================================ */
+function tick(){
+  const el = document.getElementById("timer"), lbl = document.getElementById("boxLabel");
+  if (!el || !current) return;
+  if (current.tbd){
+    lbl.textContent = "שריקת הפתיחה";
+    el.innerHTML = `<div class="live">השעה תפורסם בקרוב</div>`;
+    return;
+  }
+  let s = Math.floor((current.start - Date.now()) / 1000);
+  if (s <= 0){
+    lbl.textContent = "עכשיו";
+    el.innerHTML = `<div class="live">המשחק התחיל!</div>`;
+    return;
+  }
+  lbl.textContent = "שריקת הפתיחה בעוד";
+  const dd = Math.floor(s/86400); s %= 86400;
+  const hh = Math.floor(s/3600);  s %= 3600;
+  const mm = Math.floor(s/60);    s %= 60;
+  const p = n => String(n).padStart(2,"0");
+  const seg = (v, l) => `<div class="seg"><b>${v}</b><span>${l}</span></div>`;
+  const colon = `<div class="colon">:</div>`;
+  el.innerHTML = seg(dd,"ימים") + colon + seg(p(hh),"שעות") + colon + seg(p(mm),"דקות") + colon + seg(p(s),"שניות");
+}
+
+/* כל שנייה: מעדכנים טיימר, ואם הגיע הזמן – עוברים למשחק הבא */
+const keyOf = g => g ? g.date + "|" + g.opponent : "";
+setInterval(() => {
+  const n = pickNext(GAMES);
+  if (keyOf(n) !== keyOf(current)) render(n); else tick();
+}, 1000);
+
+/* מעבר בין מחשב לנייד – מתאימים מחדש את גודל הלוגואים */
+let lastW = innerWidth;
+addEventListener("resize", () => { if (Math.abs(innerWidth - lastW) > 20){ lastW = innerWidth; render(current); } });
+
+render(pickNext(GAMES));
+</script>
+</body>
+</html>
