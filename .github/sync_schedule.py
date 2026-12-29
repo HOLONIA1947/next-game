@@ -5,6 +5,10 @@ been played yet is changed. Anything the script cannot safely handle (a changed
 opponent, swapped home side, a new cup/playoff game) is left alone and written
 to the notes file, so a person can deal with it.
 
+A game with instead:"YYYY-MM-DD" was moved by the club before the league site
+showed it. Its date is kept while the site still has that old date, or the new
+one, as "not final". Anything else on the site wins, and the mark is removed.
+
 Usage: python sync_schedule.py [--html saved_page.html] [--dry-run] [--notes FILE]
 """
 import argparse
@@ -77,6 +81,7 @@ def parse_page(page):
         home = teams[0][0] == HOLON_ID
         games.append({
             "date": date,
+            "tentative": "לא סופי" in clean(cells[0]),
             "title": clean(cells[2]),
             "home": home,
             "opponent": clean(teams[1 if home else 0][1]),
@@ -101,7 +106,7 @@ def sync(source, games, today):
             continue
         pattern = re.compile(
             r'\{ date:"([^"]+)",(\s*)opponent:"([^"]+)",\s*home:(true|false),'
-            r'\s*competition:"ליגת ווינר סל",\s*round:"מחזור ' + number[1] + '"'
+            r'\s*competition:"ליגת ווינר סל",\s*round:"מחזור ' + number[1] + r'"(,\s*instead:"([^"]+)")?'
         )
         found = list(pattern.finditer(source))
         if len(found) != 1:
@@ -114,7 +119,11 @@ def sync(source, games, today):
         if (match[4] == "true") != game["home"]:
             notes.append(f"הביתיות שונה מהבלוק: {label}")
             continue
-        if match[1] == game["date"]:
+        if match[5]:
+            if game["tentative"] and day in (match[6], match[1][:10]):
+                continue  # the club's date holds
+            source = source[:match.start(5)] + source[match.end(5):]
+        elif match[1] == game["date"]:
             continue
         gap = " " * max(1, 17 - len(game["date"]))
         new = f'{{ date:"{game["date"]}",{gap}opponent:'
