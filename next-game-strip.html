@@ -196,6 +196,7 @@ const TEAMS = {
    home  = true כשחולון מארחת (חולון מימין), false כשחולון אורחת (המארחת מימין)
    arena = אולם. במשחקי בית ריק = היכל טוטו חולון
    ticketsUrl = קישור לכרטיסים -> כפתור "לרכישת כרטיסים"
+   soldOut:true = אזלו הכרטיסים -> כפתור "אזלו הכרטיסים", לא לחיץ (במקום ticketsUrl). גם היומן והסליידר קוראים את זה מכאן
    בלי קישור: ליגת ווינר -> "כרטיסים בקרוב"; ליגת האלופות -> שם המדינה מתוך country, למשל "בבולגריה"
 
    משחקי ליגת ווינר: התאריך והשעה מתעדכנים אוטומטית מ-basket.co.il (‎.github/sync_schedule.py), לפי מספר המחזור.
@@ -217,7 +218,7 @@ const GAMES = [
   { date:"2026-12-28T19:55", opponent:"בני הרצליה",        home:false, competition:"ליגת ווינר סל", round:"מחזור 11", arena:"היכל היובל, הרצליה",
     ticketsUrl:"https://tickets.leaan.net/event/--1qar0w" },
   { date:"2027-01-01T13:00", opponent:"עירוני נס ציונה",   home:false, competition:"ליגת ווינר סל", round:"מחזור 12", arena:"אולם לב המושבה, נס ציונה",
-    ticketsUrl:"https://tickets.leaan.net/event/--f388gj" },
+    soldOut:true },
   { date:"2027-01-06T21:00", opponent:"יובנטוס אוטנה",     home:true,  competition:"ליגת האלופות",  round:"פליי-אין · משחק 1", arena:"ארנה סמאליון, סמוקוב (בולגריה)", country:"בולגריה" },
   { date:"2027-01-09T19:15", opponent:"הפועל תל אביב",     home:true,  competition:"ליגת ווינר סל", round:"מחזור 13" },
   { date:"2027-01-13T20:00", opponent:"יובנטוס אוטנה",     home:false, competition:"ליגת האלופות",  round:"פליי-אין · משחק 2", arena:"וילנה ארנה, וילנה (ליטא)", country:"ליטא" },
@@ -342,7 +343,7 @@ function render(game){
   const compLine = parts([game.competition, game.round]);
   const arena = game.arena || (home ? HOME_ARENA : "");
   const venueLine = parts([home ? "משחק בית" : "משחק חוץ", arena]);
-  const link = game.ticketsUrl || TICKETS_URL;
+  const link = game.soldOut ? "" : game.ticketsUrl || TICKETS_URL;
 
   root.innerHTML = `
     <div class="match">
@@ -352,7 +353,7 @@ function render(game){
         <div class="venue">${venueLine}</div>
         <div class="date"><span class="long">${fDate.format(d)}</span><span class="short">${fDateShort.format(d)}</span></div>
         ${game.tbd ? `<div class="time tbd">השעה טרם נקבעה</div>` : `<div class="time">${fTime.format(d)}</div>`}
-        ${link ? `<a class="tickets" href="${esc(link)}" target="_blank" rel="noopener">לרכישת כרטיסים</a>` : `<span class="tickets soon">${game.country ? "ב" + esc(game.country) : "כרטיסים בקרוב"}</span>`}
+        ${link ? `<a class="tickets" href="${esc(link)}" target="_blank" rel="noopener">לרכישת כרטיסים</a>` : `<span class="tickets soon">${game.soldOut ? "אזלו הכרטיסים" : game.country ? "ב" + esc(game.country) : "כרטיסים בקרוב"}</span>`}
       </div>
       <div class="team">${logoHtml(left)}<div class="tname">${esc(left.name)}</div></div>
     </div>
